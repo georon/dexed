@@ -10,6 +10,7 @@ body { display: flex; flex-direction: column; font-family: system-ui, sans-serif
 .toolbar { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #333; flex: none; border-bottom: 1px solid #222; }
 .toolbar button { min-width: 30px; height: 28px; padding: 0 6px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #ddd; font-size: 14px; cursor: pointer; }
 .toolbar button:hover { background: #4a4a4a; }
+.toolbar button:disabled { opacity: 0.35; cursor: default; background: transparent; }
 .toolbar button.on { background: #0e639c; border-color: #1177bb; }
 .toolbar .spacer { flex: 1; }
 .toolbar .sep { width: 1px; height: 18px; background: #555; margin: 0 4px; }
@@ -30,6 +31,9 @@ body { display: flex; flex-direction: column; font-family: system-ui, sans-serif
 #preview th, #preview td { border: 1px solid #ccc; padding: 4px 10px; }
 #preview img { max-width: 100%; }
 #workspace { display: flex; flex: 1; min-height: 0; }
+#split.md.view-editor #preview { display: none; }
+#split.md.view-preview #editor { display: none; }
+#split.md.view-preview #preview { border-left: none; }
 #main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 #sidebar { width: 240px; flex: none; display: flex; flex-direction: column; background: #252526; border-right: 1px solid #1a1a1a; font-size: 13px; }
 #sidebar[hidden] { display: none; }

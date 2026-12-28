@@ -9,6 +9,8 @@ const treeEl = document.getElementById('tree')
 const folderNameEl = document.getElementById('folder-name')
 const refreshBtn = document.querySelector('[data-side="refresh"]')
 const modeButtons = document.querySelectorAll('#mode-switch button')
+const splitEl = document.getElementById('split')
+const viewButtons = document.querySelectorAll('#md-view button')
 
 // Tab content is always a string: raw text in text mode, HTML in rich mode.
 // Switching mode only changes how it is shown, so it is lossless.
@@ -72,6 +74,7 @@ function renderEditor() {
   richEl.hidden = !(t && mode === 'rich')
   formatBar.hidden = richEl.hidden
   mdBar.hidden = previewEl.hidden
+  splitEl.classList.toggle('md', !previewEl.hidden)
   textEl.disabled = !t
   if (!t) textEl.value = ''
   else if (mode === 'rich') richEl.innerHTML = toDisplayHtml(t.content)
@@ -80,7 +83,7 @@ function renderEditor() {
   modeButtons.forEach((b) => b.classList.toggle('on', !!t && b.dataset.mode === mode))
   window.dexed.syncMode(mode)
   updateFormatState()
-  if (t) (mode === 'rich' ? richEl : textEl).focus()
+  if (t && !(mode === 'markdown' && mdView === 'preview')) (mode === 'rich' ? richEl : textEl).focus()
 }
 
 function activate(id) {
@@ -379,9 +382,26 @@ function runMdAction(action) {
   textEl.setSelectionRange(e.start + e.selStart, e.start + e.selEnd)
 }
 
+// Markdown layout: 'split' (side-by-side), 'editor' (editor maximized) or 'preview'
+// (preview maximized). Remembered across sessions.
+let mdView = localStorage.getItem('mdView') || 'split'
+
+function setMdView(view) {
+  mdView = view
+  localStorage.setItem('mdView', view)
+  splitEl.classList.toggle('view-editor', view === 'editor')
+  splitEl.classList.toggle('view-preview', view === 'preview')
+  viewButtons.forEach((b) => b.classList.toggle('on', b.dataset.view === view))
+  // Formatting buttons edit the hidden textarea when only the preview is shown.
+  mdBar.querySelectorAll('[data-md]').forEach((b) => { b.disabled = view === 'preview' })
+  if (view !== 'preview' && active()?.mode === 'markdown') textEl.focus()
+}
+
 mdBar.addEventListener('click', (e) => {
   const b = e.target.closest('button')
-  if (b) runMdAction(b.dataset.md)
+  if (!b || b.disabled) return
+  if (b.dataset.view) setMdView(b.dataset.view)
+  else if (b.dataset.md) runMdAction(b.dataset.md)
 })
 
 textEl.addEventListener('keydown', (e) => {
@@ -420,5 +440,6 @@ document.getElementById('main-toolbar').addEventListener('click', (e) => {
 
 window.dexed.onMenu((action) => appActions[action]?.())
 
+setMdView(mdView)
 renderTabs()
 renderEditor()
