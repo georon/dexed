@@ -25,6 +25,10 @@
     "test": "node --test tests/*.test.js",
     "start": "electron . --no-sandbox"
   },
-  "author": "rony.george.can@gmail.com",
+  "author": {
+    "name": "georon",
+    "email": "georon@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/georon/dexed",
   "license": "ISC"
 }
